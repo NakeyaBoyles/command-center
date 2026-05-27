@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF6EC; --paper-2:#F4ECDD; --ink:#23302B; --ink-soft:#5C6B63;
+    --line:#E3D8C4; --card:#FFFDF8; --accent:#1F6E5C; --accent-soft:#E4EFE9;
+    --terra:#C56A43; --terra-soft:#F6E5DC; --amber:#B5851F; --amber-soft:#F6ECD3;
+    --blue:#3F6E94; --blue-soft:#E2EAF1;
+    --shadow:0 1px 2px rgba(35,48,43,.04),0 8px 24px rgba(35,48,43,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #FCEFDD 0%, transparent 55%),
+      radial-gradient(900px 500px at -5% 5%, #EAF1EA 0%, transparent 50%),
+      var(--paper);
+    color:var(--ink); -webkit-font-smoothing:antialiased; min-height:100vh; padding:40px 28px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:8px}
+  .hello{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(28px,4vw,40px);letter-spacing:-.01em;line-height:1.05}
+  .hello span{color:var(--accent)}
+  .subtle{color:var(--ink-soft);font-size:14.5px;margin-top:6px}
+  .stamp{text-align:right;font-size:13px;color:var(--ink-soft);line-height:1.5}
+  .stamp b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 30px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);min-width:118px}
+  .stat .n{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1}
+  .stat .l{font-size:12px;color:var(--ink-soft);margin-top:6px;letter-spacing:.02em;text-transform:uppercase}
+  .stat.over .n{color:var(--terra)} .stat.today .n{color:var(--amber)} .stat.attn .n{color:var(--accent)}
+
+  .focus{background:linear-gradient(180deg,#FFFDF8,#FBF2EA);border:1px solid var(--terra-soft);border-left:4px solid var(--terra);border-radius:16px;padding:18px 20px;margin-bottom:34px;box-shadow:var(--shadow)}
+  .focus h2{font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--terra);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .focus .dot{width:8px;height:8px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 4px var(--terra-soft)}
+  .focus .lead{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px}
+  .f-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:14.5px}
+  .f-item:first-of-type{border-top:none}
+  .f-item .ftitle{flex:1}
+  .f-item .src{margin-left:auto}
+
+  .areas-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .areas-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(345px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 20px 8px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .swatch{width:10px;height:10px;border-radius:3px}
+  .card h3{font-family:'Fraunces',serif;font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .count{margin-left:auto;font-size:12px;color:var(--ink-soft);background:var(--paper-2);border-radius:20px;padding:3px 10px}
+  .card .blurb{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px}
+
+  .item{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;transition:.15s}
+  .item:hover{margin:0 -10px;padding-left:10px;padding-right:10px;background:var(--paper);border-radius:10px;border-top-color:transparent}
+  .check{flex:none;width:17px;height:17px;border-radius:6px;border:1.8px solid var(--line);margin-top:2px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .item.done .check{background:var(--accent);border-color:var(--accent)}
+  .check svg{width:10px;height:10px;opacity:0;transition:.15s}
+  .item.done .check svg{opacity:1}
+  .item-body{flex:1;min-width:0}
+  .item-title{font-size:14.5px;line-height:1.35}
+  .item.done .item-title{text-decoration:line-through;color:var(--ink-soft)}
+  .next{font-size:12.5px;color:var(--accent);margin-top:5px;display:flex;align-items:center;gap:5px}
+  .next svg{width:11px;height:11px;flex:none}
+  .item.done .next{display:none}
+  .meta{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+
+  .tag{font-size:11px;font-weight:600;padding:2.5px 9px;border-radius:30px}
+  .st-doing{background:var(--amber-soft);color:var(--amber)}
+  .st-new{background:var(--blue-soft);color:var(--blue)}
+  .st-waiting{background:var(--paper-2);color:var(--ink-soft)}
+  .st-done{background:var(--accent-soft);color:var(--accent)}
+  .src{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase}
+  .src-Fireflies{background:#F6E8EE;color:#9B3F66}
+  .src-Email{background:var(--blue-soft);color:var(--blue)}
+  .src-Slack{background:#EDE7F4;color:#6B4E9E}
+  .src-Todd{background:var(--accent-soft);color:var(--accent)}
+  .src-Manual{background:var(--paper-2);color:var(--ink-soft)}
+  .due{font-size:11.5px;font-weight:700;padding:2.5px 9px;border-radius:30px;display:inline-flex;align-items:center;gap:5px}
+  .due::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+  .due-over{background:var(--terra-soft);color:var(--terra)}
+  .due-today{background:var(--amber-soft);color:var(--amber)}
+  .due-soon{background:var(--blue-soft);color:var(--blue)}
+  .due-far{background:var(--paper-2);color:var(--ink-soft)}
+  .due-none{background:transparent;color:var(--ink-soft);opacity:.6;font-weight:500}
+  .due-none::before{opacity:.4}
+
+  footer{max-width:1180px;margin:38px auto 0;font-size:12.5px;color:var(--ink-soft);text-align:center;line-height:1.7}
+  footer code{background:var(--paper-2);padding:1px 6px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="hello">Good day, <span id="owner">Nakeya</span>.</div>
+      <div class="subtle" id="sub">Here's what needs you — in order.</div>
+    </div>
+    <div class="stamp"><b id="stamp-date">—</b>last updated</div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="focus" id="focus">
+    <h2><span class="dot"></span> Today's focus</h2>
+    <div class="lead">Overdue, due today, and anything flagged for you.</div>
+    <div id="focus-list"></div>
+  </div>
+
+  <div class="areas-label">Your areas</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>
+  Everything lives in the <code>DASHBOARD</code> object at the top of the code — one place to edit.<br>
+  Add a <code>due</code> date to any item and it sorts itself. Host on GitHub Pages for a live link.
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   EDIT EVERYTHING HERE — this one object is the whole dashboard.
+   source : "Fireflies" | "Email" | "Slack" | "Todd" | "Manual"
+   status : "new" | "doing" | "waiting" | "done"
+   due    : "YYYY-MM-DD"  (or null for no date — sorts to the bottom)
+   next   : a short suggested next step (optional) — the "do" nudge
+   attention : true  → also surfaces in Today's focus
+   ───────────────────────────────────────────────────────────── */
+const DASHBOARD = {
+  owner: "Nakeya",
+  updated: "May 26, 2026",
+  areas: [
+    {
+      name: "The Desire Company",
+      color: "#1F6E5C",
+      blurb: "Expert community ops, recruiting, automation, and cross-team work \u2014 all in one place.",
+      items: [
+        { title: "Expert asked a project question in nakeya@ \u2014 needs your reply", source: "Email", status: "new", due: "2026-05-25", attention: true, next: "Open the thread \u2014 I can draft your reply in your voice" },
+        { title: "Clarify Todd's tool rec \u2014 decode \u201Copen ncli\u201D vs Playwright MCP", source: "Fireflies", status: "doing", due: "2026-05-26", attention: true, next: "I can search the Fireflies transcript for the exact phrase" },
+        { title: "Headshot / asset request flagged in #recruiting", source: "Slack", status: "new", due: "2026-05-27", next: "Confirm which expert, then I'll request it" },
+        { title: "Move 3 experts to next stage in Streak", source: "Manual", status: "waiting", due: "2026-05-28", next: "Tell me the target stage \u2014 I'll move them" },
+        { title: "Build email-triage agent (experts@ + nakeya@)", source: "Manual", status: "doing", due: "2026-05-29" },
+        { title: "Share expert availability for studio office hours", source: "Email", status: "new", due: "2026-05-30", next: "I can pull open slots from your Calendly" },
+        { title: "Confirm conference recruitment list with events team", source: "Slack", status: "waiting", due: "2026-06-02" },
+        { title: "Sourcing agent \u2014 Workable + Playwright", source: "Manual", status: "new", due: "2026-06-05" },
+        { title: "Daily digest agent \u2014 surface only decisions for you", source: "Manual", status: "new", due: null },
+      ]
+    },
+    {
+      name: "Ventures",
+      color: "#C56A43",
+      blurb: "Your entrepreneurial projects \u2014 add as they grow.",
+      items: [
+        { title: "Placeholder \u2014 add your first venture item here", source: "Manual", status: "new", due: null },
+      ]
+    },
+    {
+      name: "Personal",
+      color: "#9B3F66",
+      blurb: "Life, errands, the things that matter outside work.",
+      items: [
+        { title: "Placeholder \u2014 add a personal to-do here", source: "Manual", status: "new", due: null },
+      ]
+    },
+  ]
+};
+
+/* ── helpers ── */
+const STATUS_LABEL = { new:"New", doing:"In progress", waiting:"Waiting", done:"Done" };
+const $ = s => document.querySelector(s);
+const MS = 86400000;
+function midnight(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+
+function dueInfo(due){
+  if(!due) return { label:"No date", cls:"due-none", rank: 99999 };
+  const today = midnight(new Date());
+  const target = midnight(due);
+  const diff = Math.round((target - today)/MS);
+  let label, cls;
+  if(diff < 0){ label = diff === -1 ? "Overdue \u00b7 1 day" : `Overdue \u00b7 ${-diff} days`; cls="due-over"; }
+  else if(diff === 0){ label="Today"; cls="due-today"; }
+  else if(diff === 1){ label="Tomorrow"; cls="due-soon"; }
+  else if(diff <= 6){ label=`In ${diff} days`; cls="due-soon"; }
+  else { label = target.toLocaleDateString('en-US',{month:'short',day:'numeric'}); cls="due-far"; }
+  return { label, cls, rank: diff };
+}
+
+function render(){
+  $("#owner").textContent = DASHBOARD.owner;
+  $("#stamp-date").textContent = DASHBOARD.updated;
+
+  let open=0, over=0, dueToday=0, attn=0;
+  DASHBOARD.areas.forEach(a => a.items.forEach(i=>{
+    if(i.status==="done") return;
+    open++;
+    const d = dueInfo(i.due);
+    if(d.rank < 0) over++;
+    if(d.rank === 0) dueToday++;
+    if(i.attention) attn++;
+  }));
+
+  $("#stats").innerHTML = [
+    ["",open,"Open items"],
+    ["over",over,"Overdue"],
+    ["today",dueToday,"Due today"],
+    ["attn",attn,"Need you"],
+  ].map(([c,n,l])=>`<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+  // Today's focus: overdue + due-today + flagged, urgency-sorted
+  const focus=[];
+  DASHBOARD.areas.forEach(a=>a.items.forEach(i=>{
+    if(i.status==="done") return;
+    const d = dueInfo(i.due);
+    if(d.rank <= 0 || i.attention) focus.push({...i, _d:d});
+  }));
+  focus.sort((x,y)=>x._d.rank - y._d.rank);
+  $("#focus-list").innerHTML = focus.length
+    ? focus.map(i=>`<div class="f-item">
+        <span class="ftitle">${i.title}</span>
+        <span class="due ${i._d.cls}">${i._d.label}</span>
+        <span class="src src-${i.source}">${i.source}</span>
+      </div>`).join("")
+    : `<div class="f-item" style="color:var(--ink-soft)">Nothing pressing right now. Go do recruitment. \u2728</div>`;
+  if(!focus.length) $("#focus").style.borderLeftColor="var(--accent)";
+
+  // Cards — items sorted by due date (soonest/overdue first), done sinks to bottom
+  $("#grid").innerHTML = DASHBOARD.areas.map((a,ai)=>{
+    const sorted = a.items.map((i,ii)=>({i,ii,d:dueInfo(i.due)}))
+      .sort((x,y)=>{
+        const xd = x.i.status==="done", yd = y.i.status==="done";
+        if(xd!==yd) return xd?1:-1;
+        return x.d.rank - y.d.rank;
+      });
+    const open = a.items.filter(i=>i.status!=="done").length;
+    const rows = sorted.map(({i,ii,d})=>`
+      <div class="item ${i.status==='done'?'done':''}" data-a="${ai}" data-i="${ii}">
+        <div class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5L4.5 9L10 3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="item-body">
+          <div class="item-title">${i.title}</div>
+          ${i.next?`<div class="next"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 3l3 3-3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${i.next}</div>`:""}
+          <div class="meta">
+            <span class="due ${d.cls}">${d.label}</span>
+            <span class="tag st-${i.status}">${STATUS_LABEL[i.status]}</span>
+            <span class="src src-${i.source}">${i.source}</span>
+          </div>
+        </div>
+      </div>`).join("");
+    return `<div class="card" style="animation-delay:${ai*70}ms">
+      <div class="card-top"><span class="swatch" style="background:${a.color}"></span><h3>${a.name}</h3><span class="count">${open} open</span></div>
+      <p class="blurb">${a.blurb}</p>${rows}
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll(".item").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const a=DASHBOARD.areas[el.dataset.a], i=a.items[el.dataset.i];
+      i.status = i.status==="done" ? "new" : "done";
+      render();
+    });
+  });
+}
+render();
+</script>
+</body>
+</html>
